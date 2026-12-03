@@ -26,9 +26,15 @@ export interface Api {
   readSheet(filePath: string, sheetName: string): Promise<NfItem[]>;
   setWindowMode(mode: WindowMode): Promise<void>;
   closeWindow(): void;
-  start(items: NfItem[]): Promise<void>;
+  minimizeWindow(): void;
+  toggleMaximize(): void;
+  onMaximizeChange(cb: (maximized: boolean) => void): () => void;
+  onPlayHotkey(cb: () => void): () => void;
+  start(items: NfItem[], refocus: boolean): Promise<void>;
   pause(): void;
   onProgress(cb: (e: ProgressEvent) => void): () => void;
   onFinished(cb: () => void): () => void;
   onError(cb: (message: string) => void): () => void;
+  onStopped(cb: () => void): () => void;
+  onStuck(cb: (message: string) => void): () => void;
 }

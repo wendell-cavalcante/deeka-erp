@@ -1,4 +1,5 @@
 import type { Theme } from '../types';
+import { MoonIcon, SunIcon } from './Icons';
 
 interface Props {
   theme: Theme;
@@ -6,23 +7,29 @@ interface Props {
   compact?: boolean;
 }
 
+/** Seletor segmentado Claro / Escuro com "pílula" deslizante. */
 export function ThemeToggle({ theme, onChange, compact }: Props) {
-  const option = (t: Theme, label: string, icon: string) => (
+  const btn = (t: Theme, label: string, icon: JSX.Element) => (
     <button
       onClick={() => onChange(t)}
-      title={label}
-      className={`rounded-md px-2 py-1 text-xs transition-colors ${
-        theme === t ? 'bg-line text-fg' : 'text-muted hover:text-fg'
-      }`}
+      className={`relative z-10 flex items-center justify-center gap-1.5 rounded-md ${
+        compact ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
+      } ${theme === t ? 'text-fg' : 'text-muted hover:text-fg'}`}
     >
       {icon}
-      {!compact && <span className="ml-1">{label}</span>}
+      {label}
     </button>
   );
+
   return (
-    <div className="no-drag flex rounded-lg border border-line bg-canvas p-0.5">
-      {option('light', 'Claro', '☀')}
-      {option('dark', 'Escuro', '☾')}
+    <div className="no-drag relative grid grid-cols-2 rounded-lg border border-line bg-canvas p-0.5">
+      <span
+        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-line transition-transform duration-200 ease-out ${
+          theme === 'dark' ? 'translate-x-full' : ''
+        }`}
+      />
+      {btn('light', 'Claro', <SunIcon className={compact ? 'h-3 w-3' : 'h-4 w-4'} />)}
+      {btn('dark', 'Escuro', <MoonIcon className={compact ? 'h-3 w-3' : 'h-4 w-4'} />)}
     </div>
   );
 }
