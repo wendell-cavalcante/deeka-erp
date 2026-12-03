@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NfItem, Theme, WindowMode } from './types';
 import { TitleBar } from './components/TitleBar';
 import { MainView } from './components/MainView';
 import { OverlayView } from './components/OverlayView';
+
+const cleanMsg = (e: unknown) =>
+  (e instanceof Error ? e.message : String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) ?? 'dark');
@@ -34,10 +37,17 @@ export default function App() {
       setPaused(false);
     });
     const offError = window.api.onError((msg) => setError(msg));
+    const offStopped = window.api.onStopped(() => setError('Automação parada (Esc).'));
+    const offStuck = window.api.onStuck((msg) => {
+      setPaused(true); // a automação já pausou no main; Play/F1 retoma
+      setError(msg);
+    });
     return () => {
       offProgress();
       offFinished();
       offError();
+      offStopped();
+      offStuck();
     };
   }, []);
 
@@ -48,20 +58,26 @@ export default function App() {
     window.api
       .readSheet(filePath, sheet)
       .then(setItems)
-      .catch((e: Error) => {
+      .catch((e: unknown) => {
         setItems([]);
-        setError('Não foi possível ler a planilha.');
+        setError(`Não foi possível ler a planilha: ${cleanMsg(e)}`);
         console.error(e);
       });
   }, [filePath, sheet]);
 
   const pickFile = useCallback(async () => {
-    const wb = await window.api.openExcel();
-    if (!wb) return;
-    setFilePath(wb.filePath);
-    setFileName(wb.fileName);
-    setSheetNames(wb.sheetNames);
-    setSheet(wb.sheetNames[0] ?? '');
+    try {
+      const wb = await window.api.openExcel();
+      if (!wb) return;
+      setError(null);
+      setFilePath(wb.filePath);
+      setFileName(wb.fileName);
+      setSheetNames(wb.sheetNames);
+      setSheet(wb.sheetNames[0] ?? '');
+    } catch (e) {
+      setError(`Não foi possível abrir o arquivo: ${cleanMsg(e)}`);
+      console.error(e);
+    }
   }, []);
 
   const toggleMode = () => {
@@ -70,18 +86,19 @@ export default function App() {
     void window.api.setWindowMode(next);
   };
 
-  const play = () => {
+  const play = (refocus: boolean) => {
+    if (running && !paused) return; // já está rodando
     setError(null);
     if (running && paused) {
       setPaused(false);
-      void window.api.start(items); // retomar
+      void window.api.start(items, refocus); // retomar
       return;
     }
     const allDone = items.length > 0 && items.every((i) => i.status === 'done');
     const list = allDone ? items.map((i) => ({ ...i, status: 'waiting' as const })) : items;
     setItems(list);
     setRunning(true);
-    void window.api.start(list);
+    void window.api.start(list, refocus);
   };
 
   const pause = () => {
@@ -89,9 +106,20 @@ export default function App() {
     setPaused(true);
   };
 
+  const resetItems = () => {
+    setItems((prev) => prev.map((it) => ({ ...it, status: 'waiting' as const })));
+    setError(null);
+  };
+
+  // F1 (atalho global vindo do main process) aciona o mesmo "Play" do botão
+  const playRef = useRef(play);
+  playRef.current = play;
+  useEffect(() => window.api.onPlayHotkey(() => playRef.current(document.hasFocus())), []);
+
   return (
     <div className="flex h-full flex-col border border-line bg-canvas text-fg">
       <TitleBar mode={mode} theme={theme} onTheme={setTheme} onToggleMode={toggleMode} />
+      <div key={mode} className="flex min-h-0 flex-1 animate-fade-in flex-col">
       {mode === 'main' ? (
         <MainView
           fileName={fileName}
@@ -101,14 +129,16 @@ export default function App() {
           running={running}
           paused={paused}
           error={error}
+          onReset={resetItems}
           onPick={pickFile}
           onSheet={setSheet}
-          onPlay={play}
+          onPlay={() => play(true)}
           onPause={pause}
         />
       ) : (
-        <OverlayView items={items} running={running} paused={paused} error={error} onPlay={play} onPause={pause} />
+        <OverlayView items={items} running={running} paused={paused} error={error} onPlay={() => play(false)} onPause={pause} />
       )}
+      </div>
     </div>
   );
 }

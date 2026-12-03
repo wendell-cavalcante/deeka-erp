@@ -1,3 +1,5 @@
+import { PauseIcon, PlayIcon } from './Icons';
+
 interface Props {
   running: boolean;
   paused: boolean;
@@ -6,25 +8,29 @@ interface Props {
   onPause: () => void;
 }
 
+const base =
+  'flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-95 disabled:opacity-40 disabled:active:scale-100';
+
 /** Botões Play / Pausar — compartilhados entre a tela principal e o overlay. */
 export function Controls({ running, paused, canPlay, onPlay, onPause }: Props) {
   const playDisabled = !canPlay || (running && !paused);
   const pauseDisabled = !running || paused;
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-2.5">
       <button
         onClick={onPlay}
         disabled={playDisabled}
-        className="flex-1 rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white transition-opacity disabled:opacity-40 dark:bg-white dark:text-black"
+        title="Play (F1)"
+        className={`${base} bg-black text-white enabled:hover:opacity-85 dark:bg-white dark:text-black`}
       >
-        ▶ Play
+        <PlayIcon /> Play
       </button>
       <button
         onClick={onPause}
         disabled={pauseDisabled}
-        className="flex-1 rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-danger-hover disabled:opacity-40"
+        className={`${base} bg-danger text-white enabled:hover:bg-danger-hover`}
       >
-        ⏸ Pausar
+        <PauseIcon /> Pausar
       </button>
     </div>
   );

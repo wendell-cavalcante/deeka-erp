@@ -1,4 +1,4 @@
-# NF Automática (Electron + Vite + React + TS + Tailwind)
+# PAPA Automação (Electron + Vite + React + TS + Tailwind)
 
 ## 1. Instalação (Windows)
 

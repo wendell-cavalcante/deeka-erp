@@ -14,11 +14,17 @@ const api: Api = {
   readSheet: (filePath, sheetName) => ipcRenderer.invoke('excel:read', filePath, sheetName),
   setWindowMode: (mode) => ipcRenderer.invoke('win:mode', mode),
   closeWindow: () => ipcRenderer.send('win:close'),
-  start: (items) => ipcRenderer.invoke('automation:start', items),
+  minimizeWindow: () => ipcRenderer.send('win:minimize'),
+  toggleMaximize: () => ipcRenderer.send('win:toggle-maximize'),
+  onMaximizeChange: (cb) => subscribe('win:maximized', cb),
+  onPlayHotkey: (cb) => subscribe('hotkey:play', cb),
+  start: (items, refocus) => ipcRenderer.invoke('automation:start', items, refocus),
   pause: () => ipcRenderer.send('automation:pause'),
   onProgress: (cb) => subscribe('automation:progress', cb),
   onFinished: (cb) => subscribe('automation:finished', cb),
   onError: (cb) => subscribe('automation:error', cb),
+  onStopped: (cb) => subscribe('automation:stopped', cb),
+  onStuck: (cb) => subscribe('automation:stuck', cb),
 };
 
 contextBridge.exposeInMainWorld('api', api);
