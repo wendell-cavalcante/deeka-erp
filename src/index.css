@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Modo Claro */
+:root {
+  --canvas: 249 250 251; /* #F9FAFB */
+  --surface: 255 255 255; /* #FFFFFF */
+  --line: 229 231 235; /* #E5E7EB */
+  --fg: 17 24 39; /* #111827 */
+  --muted: 107 114 128; /* #6B7280 */
+  color-scheme: light;
+}
+/* Modo Escuro */
+.dark {
+  --canvas: 18 18 18; /* #121212 */
+  --surface: 28 28 28; /* #1C1C1C */
+  --line: 42 42 42; /* #2A2A2A */
+  --fg: 255 255 255;
+  --muted: 156 163 175; /* #9CA3AF */
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; overflow: hidden; user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+/* Transição suave ao trocar de tema */
+body, header, footer, section, table, button, select { transition-property: background-color, border-color, color, transform, opacity; transition-duration: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
